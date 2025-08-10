@@ -90,27 +90,30 @@ export const logFood = async (req, res) => {
     const user = await User.findById(id);
 
     // Check if it's a new day
-    if (user.todaysSummary?.date !== today) {
-      // If there was a previous summary, archive it
-      if (user.todaysSummary?.date) {
-        user.summaryHistory.push(user.todaysSummary);
-      }
+      if (user.todaysSummary?.date !== today) {
+  // Push only if there’s an existing date
+  if (user.todaysSummary?.date) {
+    user.summaryHistory.push(user.todaysSummary);
+  }
 
-      // Reset today's summary
-      user.todaysSummary = {
-        date: today,
-        calories: { current: 0, target: user.calories.target },
-        protein: { current: 0, target: user.protein.target },
-        carbs: { current: 0, target: user.carbs.target },
-        fat: { current: 0, target: user.fat.target },
-        fiber: { current: 0, target: user.fiber.target },
-      };
+  // Reset and set today's date
+  user.todaysSummary = {
+    date: today,
+    calories: { current: 0, target: user.calories.target },
+    protein: { current: 0, target: user.protein.target },
+    carbs: { current: 0, target: user.carbs.target },
+    fat: { current: 0, target: user.fat.target },
+    fiber: { current: 0, target: user.fiber.target },
+  };
 
-      // Optional: Limit history to last 30 days
-      if (user.summaryHistory.length > 30) {
-        user.summaryHistory.shift();
-      }
-    }
+  // Keep only last 30
+  if (user.summaryHistory.length > 30) {
+    user.summaryHistory.shift();
+  }
+  await user.save();
+
+}
+
 
     // Update nutrient totals
     user.calories.current += calories;
